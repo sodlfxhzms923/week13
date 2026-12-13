@@ -3,9 +3,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const TaskPlanner = require('./src/tasks');
+const { getExperiment } = require('./src/experiment');
 
 const PORT = Number(process.env.PORT || 3000);
 const users = new Map();
+const feedback = [];
 
 function getPlanner(userId) {
     if (!users.has(userId)) {
@@ -24,11 +26,26 @@ function json(res, data, status = 200) {
     res.end(JSON.stringify(data));
 }
 
+async function readBody(req) {
+    let body = '';
+
+    for await (const chunk of req) {
+        body += chunk;
+
+        if (Buffer.byteLength(body) > 4096) {
+            throw new Error('Payload too large');
+        }
+    }
+
+    return JSON.parse(body);
+}
+
 function getState(userId, planner) {
     return {
         userId,
         tasks: planner.getTasks(),
-        statistics: planner.getStatistics()
+        statistics: planner.getStatistics(),
+        experiment: getExperiment(userId)
     };
 }
 
@@ -52,16 +69,21 @@ const server = http.createServer(async (req, res) => {
         ));
     }
 
+    const userId =
+        url.searchParams.get('userId') || 'U01';
+
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(userId)) {
+        return json(res, {
+            error: 'Invalid user ID'
+        }, 400);
+    }
+
+    if (url.pathname === '/api/experiment' &&
+        req.method === 'GET') {
+        return json(res, getExperiment(userId));
+    }
+
     if (url.pathname === '/api/tasks') {
-        const userId =
-            url.searchParams.get('userId') || 'U01';
-
-        if (!/^[A-Za-z0-9_-]{1,64}$/.test(userId)) {
-            return json(res, {
-                error: 'Invalid user ID'
-            }, 400);
-        }
-
         const planner = getPlanner(userId);
 
         if (req.method === 'GET') {
@@ -70,19 +92,7 @@ const server = http.createServer(async (req, res) => {
 
         if (req.method === 'POST') {
             try {
-                let body = '';
-
-                for await (const chunk of req) {
-                    body += chunk;
-
-                    if (Buffer.byteLength(body) > 4096) {
-                        return json(res, {
-                            error: 'Payload too large'
-                        }, 413);
-                    }
-                }
-
-                const data = JSON.parse(body);
+                const data = await readBody(req);
 
                 switch (data.action) {
                     case 'add':
@@ -111,13 +121,71 @@ const server = http.createServer(async (req, res) => {
                         throw new Error('Invalid action');
                 }
 
-                return json(res, getState(userId, planner));
+                return json(
+                    res, getState(userId, planner)
+                );
 
             } catch (error) {
                 return json(res, {
                     error: error.message
                 }, 400);
             }
+        }
+    }
+
+    if (url.pathname === '/api/feedback' &&
+        req.method === 'POST') {
+
+        const experiment = getExperiment(userId);
+
+        if (!experiment.flags.FEEDBACK_ENABLED) {
+            return json(res, {
+                error: 'Feedback is disabled'
+            }, 403);
+        }
+
+        try {
+            const data = await readBody(req);
+
+            if (!Number.isInteger(data.rating) ||
+                data.rating < 1 ||
+                data.rating > 5) {
+                throw new Error('Invalid rating');
+            }
+
+            if (typeof data.reuse !== 'boolean') {
+                throw new Error('Invalid reuse value');
+            }
+
+            if (typeof data.comment !== 'string' ||
+                !data.comment.trim() ||
+                data.comment.length > 1000) {
+                throw new Error('Invalid comment');
+            }
+
+            const record = {
+                userId,
+                experimentId: experiment.experimentId,
+                variant: experiment.variant,
+                experimentActive:
+                    experiment.experimentActive,
+                rating: data.rating,
+                reuse: data.reuse,
+                comment: data.comment.trim(),
+                timestamp: new Date().toISOString()
+            };
+
+            feedback.push(record);
+
+            return json(res, {
+                success: true,
+                feedback: record
+            }, 201);
+
+        } catch (error) {
+            return json(res, {
+                error: error.message
+            }, 400);
         }
     }
 
