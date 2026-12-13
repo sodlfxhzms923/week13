@@ -1,0 +1,198 @@
+name: AB Experiment Automation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'test/**'
+      - 'scripts/**'
+      - 'public/**'
+      - 'server.js'
+      - 'package.json'
+      - 'data/personas.json'
+      - 'data/feedback.json'
+      - '.github/workflows/experiment.yml'
+
+  schedule:
+    - cron: '17 0 * * *'
+
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Experiment execution mode'
+        required: true
+        type: choice
+        default: simulation
+        options:
+          - simulation
+          - live
+
+permissions:
+  contents: read
+
+jobs:
+  unit-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run feature flag tests
+        run: npm test
+
+  experiment:
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+    needs: unit-test
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    permissions:
+      contents: write
+
+    concurrency:
+      group: week13-experiment-data
+      cancel-in-progress: false
+
+    env:
+      AB_TEST_ENABLED: 'true'
+      DASHBOARD_ENABLED: 'true'
+      FEEDBACK_ENABLED: 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Determine experiment mode
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            MODE="live"
+          else
+            MODE="${INPUT_MODE:-simulation}"
+          fi
+
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+
+          if [ "$MODE" = "simulation" ]; then
+            echo "collect=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          TODAY=$(TZ=Asia/Seoul date +%F)
+
+          mkdir -p data/live
+
+          if [ -f "data/live/$TODAY.json" ]; then
+            echo "Today's experiment already exists"
+            echo "collect=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          FIRST=$(find data/live -maxdepth 1 \
+            -name '????-??-??.json' \
+            -printf '%f\n' | sort | head -n 1)
+
+          if [ -z "$FIRST" ]; then
+            DAY=1
+          else
+            START="${FIRST%.json}"
+
+            START_SECONDS=$(date -u -d "$START" +%s)
+            TODAY_SECONDS=$(date -u -d "$TODAY" +%s)
+
+            DAY=$(( (TODAY_SECONDS - START_SECONDS) / 86400 + 1 ))
+          fi
+
+          if [ "$DAY" -gt 14 ]; then
+            echo "The 14-day experiment period has ended"
+            echo "collect=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          echo "collect=true" >> "$GITHUB_OUTPUT"
+
+          echo "Experiment date: $TODAY"
+          echo "Experiment day: $DAY"
+
+      - name: Install dependencies
+        if: steps.plan.outputs.collect == 'true'
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium
+        if: steps.plan.outputs.collect == 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Run accelerated 14-day simulation
+        if: steps.plan.outputs.collect == 'true' && steps.plan.outputs.mode == 'simulation'
+        run: |
+          for DAY in $(seq 1 14); do
+            echo "Running simulation day $DAY"
+
+            npm run experiment -- \
+              --mode=simulation \
+              --day="$DAY"
+          done
+
+      - name: Collect daily live experiment data
+        if: steps.plan.outputs.collect == 'true' && steps.plan.outputs.mode == 'live'
+        env:
+          EXPERIMENT_DAY: ${{ steps.plan.outputs.day }}
+        run: |
+          npm run experiment -- \
+            --mode=live \
+            --day="$EXPERIMENT_DAY"
+
+      - name: Generate weekly and final reports
+        if: steps.plan.outputs.collect == 'true'
+        env:
+          MODE: ${{ steps.plan.outputs.mode }}
+        run: |
+          node scripts/analyze-experiment.js \
+            --mode="$MODE"
+
+      - name: Upload experiment artifacts
+        if: steps.plan.outputs.collect == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: experiment-${{ steps.plan.outputs.mode }}-${{ github.run_number }}
+          path: |
+            data/${{ steps.plan.outputs.mode }}/
+            reports/${{ steps.plan.outputs.mode }}/
+          retention-days: 90
+
+      - name: Save experiment results to repository
+        if: steps.plan.outputs.collect == 'true'
+        env:
+          MODE: ${{ steps.plan.outputs.mode }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add "data/$MODE" "reports/$MODE"
+
+          if git diff --cached --quiet; then
+            echo "No new changes"
+          else
+            git commit -m "data: update $MODE experiment results"
+            git push origin HEAD:main
+          fi
