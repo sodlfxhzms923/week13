@@ -11,46 +11,102 @@
             font-family: sans-serif;
             background: #f1f5f9;
             color: #1e293b;
-            max-width: 700px;
+            max-width: 750px;
             margin: 40px auto;
             padding: 20px;
         }
 
         .card {
             background: white;
-            border-radius: 12px;
             padding: 24px;
+            border-radius: 12px;
             margin-bottom: 20px;
         }
 
-        input, select, button {
+        input, select, button, textarea {
             padding: 10px;
             margin: 4px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
+            font: inherit;
         }
 
         button {
-            background: #2563eb;
+            background: #475569;
             color: white;
             cursor: pointer;
         }
 
         .task {
-            padding: 12px 0;
+            padding: 12px;
             border-bottom: 1px solid #e2e8f0;
         }
 
         .completed {
             text-decoration: line-through;
-            color: #94a3b8;
+            color: #64748b;
         }
 
-        #message {
-            color: #dc2626;
+        body.variant-b {
+            background: #eff6ff;
+        }
+
+        body.variant-b button {
+            background: #2563eb;
+        }
+
+        body.variant-b .task {
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid #94a3b8;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        body.variant-b .task.high {
+            border-left-color: #dc2626;
+        }
+
+        body.variant-b .task.normal {
+            border-left-color: #2563eb;
+        }
+
+        body.variant-b .task.low {
+            border-left-color: #16a34a;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .stat {
+            background: #eff6ff;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        progress {
+            width: 100%;
+            height: 24px;
+        }
+
+        textarea {
+            width: 90%;
+            min-height: 100px;
+        }
+
+        #message, #feedbackMessage {
+            color: #475569;
+        }
+
+        [hidden] {
+            display: none !important;
         }
     </style>
 </head>
+
 <body>
 
 <h1>Task Planner</h1>
@@ -62,17 +118,39 @@
     <input id="userId" value="U01" maxlength="64">
     <button id="loadButton">접속</button>
 
-    <p id="variant">Variant A</p>
+    <p id="variant">Loading...</p>
+</div>
+
+<div class="card" id="dashboard" hidden>
+    <h2>일정 진행 상황</h2>
+
+    <div class="stats">
+        <div class="stat">
+            전체
+            <h2 id="totalCount">0</h2>
+        </div>
+        <div class="stat">
+            완료
+            <h2 id="completedCount">0</h2>
+        </div>
+        <div class="stat">
+            미완료
+            <h2 id="pendingCount">0</h2>
+        </div>
+    </div>
+
+    <p id="completionRate">진행률: 0%</p>
+    <progress id="progress" max="100" value="0">
+    </progress>
 </div>
 
 <div class="card">
     <h2>할 일 추가</h2>
 
-    <input id="title"
-           placeholder="새로운 할 일"
-           maxlength="200">
+    <input id="title" placeholder="새로운 할 일"
+           aria-label="할 일 제목" maxlength="200">
 
-    <select id="priority">
+    <select id="priority" aria-label="우선순위">
         <option value="low">낮음</option>
         <option value="normal" selected>보통</option>
         <option value="high">높음</option>
@@ -89,6 +167,36 @@
     <p id="statistics"></p>
 </div>
 
+<div class="card" id="feedbackCard" hidden>
+    <h2>사용자 피드백</h2>
+
+    <label for="rating">만족도</label>
+
+    <select id="rating">
+        <option value="1">1점</option>
+        <option value="2">2점</option>
+        <option value="3" selected>3점</option>
+        <option value="4">4점</option>
+        <option value="5">5점</option>
+    </select>
+
+    <label for="reuse">재사용 의향</label>
+
+    <select id="reuse">
+        <option value="true">있음</option>
+        <option value="false">없음</option>
+    </select>
+
+    <textarea id="comment"
+              placeholder="사용 소감 및 개선 사항"
+              aria-label="사용자 의견"
+              maxlength="1000"></textarea>
+
+    <button id="feedbackButton">피드백 제출</button>
+
+    <p id="feedbackMessage"></p>
+</div>
+
 <script>
     let currentUser = 'U01';
     let busy = false;
@@ -99,21 +207,24 @@
         high: '높음'
     };
 
-    async function api(data) {
-        const url = '/api/tasks?userId=' +
-            encodeURIComponent(currentUser);
+    const priorityOrder = {
+        high: 0,
+        normal: 1,
+        low: 2
+    };
 
-        const options = data
-            ? {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(data)
-            }
-            : {};
+    async function api(endpoint, data, userId = currentUser) {
+        const url = endpoint + '?userId=' +
+            encodeURIComponent(userId);
 
-        const response = await fetch(url, options);
+        const response = await fetch(url, data ? {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        } : {});
+
         const result = await response.json();
 
         if (!response.ok) {
@@ -124,19 +235,65 @@
     }
 
     function render(data) {
-        const container =
-            document.getElementById('tasks');
+        const experiment = data.experiment;
+        const isB = experiment.variant === 'B';
+
+        document.body.classList.toggle(
+            'variant-b', isB
+        );
+
+        document.getElementById('variant').textContent =
+            'Variant ' + experiment.variant;
+
+        document.getElementById('dashboard').hidden =
+            !isB;
+
+        document.getElementById('feedbackCard').hidden =
+            !experiment.flags.FEEDBACK_ENABLED;
+
+        const stats = data.statistics;
+
+        document.getElementById('totalCount').textContent =
+            stats.total;
+
+        document.getElementById('completedCount').textContent =
+            stats.completed;
+
+        document.getElementById('pendingCount').textContent =
+            stats.pending;
+
+        document.getElementById('completionRate').textContent =
+            `진행률: ${stats.completionRate}%`;
+
+        document.getElementById('progress').value =
+            stats.completionRate;
+
+        document.getElementById('statistics').textContent =
+            `전체 ${stats.total}개 / 완료 ${stats.completed}개`;
+
+        const container = document.getElementById('tasks');
 
         container.replaceChildren();
 
-        if (data.tasks.length === 0) {
+        const tasks = [...data.tasks];
+
+        if (isB) {
+            tasks.sort((a, b) =>
+                Number(a.completed) - Number(b.completed) ||
+                priorityOrder[a.priority] -
+                priorityOrder[b.priority]
+            );
+        }
+
+        if (tasks.length === 0) {
             container.textContent =
                 '등록된 할 일이 없습니다.';
         }
 
-        for (const task of data.tasks) {
+        for (const task of tasks) {
             const row = document.createElement('div');
-            row.className = 'task';
+
+            row.className = 'task ' + task.priority;
 
             const title = document.createElement('p');
             title.textContent = task.title;
@@ -147,13 +304,18 @@
 
             const priority = document.createElement('select');
 
+            priority.setAttribute(
+                'aria-label',
+                task.title + ' 우선순위'
+            );
+
             for (const [value, label] of
                  Object.entries(priorityNames)) {
-                const option =
-                    document.createElement('option');
+                const option = document.createElement('option');
 
                 option.value = value;
                 option.textContent = label;
+
                 priority.appendChild(option);
             }
 
@@ -177,6 +339,7 @@
             });
 
             const remove = document.createElement('button');
+
             remove.textContent = '삭제';
 
             remove.onclick = () => change({
@@ -187,23 +350,21 @@
             row.append(title, priority, toggle, remove);
             container.appendChild(row);
         }
-
-        const s = data.statistics;
-
-        document.getElementById('statistics').textContent =
-            `전체 ${s.total}개 / 완료 ${s.completed}개`;
     }
 
-    async function change(data) {
+    async function change(data, userId = currentUser) {
         if (busy) return false;
 
         busy = true;
 
-        const message =
-            document.getElementById('message');
+        const message = document.getElementById('message');
 
         try {
-            const result = await api(data);
+            const result = await api(
+                '/api/tasks', data, userId
+            );
+
+            currentUser = userId;
 
             render(result);
             message.textContent = '';
@@ -221,19 +382,16 @@
     }
 
     document.getElementById('loadButton').onclick = () => {
-        if (busy) return;
-
-        currentUser =
+        const userId =
             document.getElementById('userId').value.trim()
             || 'U01';
 
-        change();
+        change(undefined, userId);
     };
 
     document.getElementById('addButton').onclick =
         async () => {
-            const title =
-                document.getElementById('title');
+            const title = document.getElementById('title');
 
             const success = await change({
                 action: 'add',
@@ -244,6 +402,40 @@
 
             if (success) {
                 title.value = '';
+            }
+        };
+
+    document.getElementById('feedbackButton').onclick =
+        async () => {
+            if (busy) return;
+
+            busy = true;
+
+            const message =
+                document.getElementById('feedbackMessage');
+
+            const comment =
+                document.getElementById('comment');
+
+            try {
+                await api('/api/feedback', {
+                    rating: Number(
+                        document.getElementById('rating').value
+                    ),
+                    reuse:
+                        document.getElementById('reuse').value
+                        === 'true',
+                    comment: comment.value
+                });
+
+                message.textContent = '피드백 제출 완료';
+                comment.value = '';
+
+            } catch (error) {
+                message.textContent = error.message;
+
+            } finally {
+                busy = false;
             }
         };
 
