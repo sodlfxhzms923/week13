@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Task Planner</title>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 4px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .task {
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        #message {
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Task Planner</h1>
+
+<div class="card">
+    <h2>사용자 설정</h2>
+
+    <label for="userId">사용자 ID</label>
+    <input id="userId" value="U01" maxlength="64">
+    <button id="loadButton">접속</button>
+
+    <p id="variant">Variant A</p>
+</div>
+
+<div class="card">
+    <h2>할 일 추가</h2>
+
+    <input id="title"
+           placeholder="새로운 할 일"
+           maxlength="200">
+
+    <select id="priority">
+        <option value="low">낮음</option>
+        <option value="normal" selected>보통</option>
+        <option value="high">높음</option>
+    </select>
+
+    <button id="addButton">추가</button>
+
+    <p id="message"></p>
+</div>
+
+<div class="card">
+    <h2>My Tasks</h2>
+    <div id="tasks"></div>
+    <p id="statistics"></p>
+</div>
+
+<script>
+    let currentUser = 'U01';
+    let busy = false;
+
+    const priorityNames = {
+        low: '낮음',
+        normal: '보통',
+        high: '높음'
+    };
+
+    async function api(data) {
+        const url = '/api/tasks?userId=' +
+            encodeURIComponent(currentUser);
+
+        const options = data
+            ? {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            }
+            : {};
+
+        const response = await fetch(url, options);
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error);
+        }
+
+        return result;
+    }
+
+    function render(data) {
+        const container =
+            document.getElementById('tasks');
+
+        container.replaceChildren();
+
+        if (data.tasks.length === 0) {
+            container.textContent =
+                '등록된 할 일이 없습니다.';
+        }
+
+        for (const task of data.tasks) {
+            const row = document.createElement('div');
+            row.className = 'task';
+
+            const title = document.createElement('p');
+            title.textContent = task.title;
+
+            if (task.completed) {
+                title.className = 'completed';
+            }
+
+            const priority = document.createElement('select');
+
+            for (const [value, label] of
+                 Object.entries(priorityNames)) {
+                const option =
+                    document.createElement('option');
+
+                option.value = value;
+                option.textContent = label;
+                priority.appendChild(option);
+            }
+
+            priority.value = task.priority;
+
+            priority.onchange = () => change({
+                action: 'priority',
+                id: task.id,
+                priority: priority.value
+            });
+
+            const toggle = document.createElement('button');
+
+            toggle.textContent = task.completed
+                ? '완료 취소'
+                : '완료';
+
+            toggle.onclick = () => change({
+                action: 'toggle',
+                id: task.id
+            });
+
+            const remove = document.createElement('button');
+            remove.textContent = '삭제';
+
+            remove.onclick = () => change({
+                action: 'remove',
+                id: task.id
+            });
+
+            row.append(title, priority, toggle, remove);
+            container.appendChild(row);
+        }
+
+        const s = data.statistics;
+
+        document.getElementById('statistics').textContent =
+            `전체 ${s.total}개 / 완료 ${s.completed}개`;
+    }
+
+    async function change(data) {
+        if (busy) return false;
+
+        busy = true;
+
+        const message =
+            document.getElementById('message');
+
+        try {
+            const result = await api(data);
+
+            render(result);
+            message.textContent = '';
+
+            return true;
+
+        } catch (error) {
+            message.textContent = error.message;
+
+            return false;
+
+        } finally {
+            busy = false;
+        }
+    }
+
+    document.getElementById('loadButton').onclick = () => {
+        if (busy) return;
+
+        currentUser =
+            document.getElementById('userId').value.trim()
+            || 'U01';
+
+        change();
+    };
+
+    document.getElementById('addButton').onclick =
+        async () => {
+            const title =
+                document.getElementById('title');
+
+            const success = await change({
+                action: 'add',
+                title: title.value,
+                priority:
+                    document.getElementById('priority').value
+            });
+
+            if (success) {
+                title.value = '';
+            }
+        };
+
+    change();
+</script>
+
+</body>
+</html>
