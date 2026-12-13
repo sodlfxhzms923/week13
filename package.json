@@ -1,0 +1,14 @@
+{
+  "name": "week13",
+  "version": "1.0.0",
+  "description": "Task Planner with LLM Personas and AB Experiments",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
