@@ -1,0 +1,672 @@
+{
+  "experimentId": "task-planner-ui-v1",
+  "mode": "live",
+  "day": 5,
+  "executionDateKST": "2026-12-18",
+  "executedAt": "2026-12-18T05:34:09.631Z",
+  "participantCount": 9,
+  "flags": {
+    "AB_TEST_ENABLED": true,
+    "DASHBOARD_ENABLED": true,
+    "FEEDBACK_ENABLED": true
+  },
+  "results": [
+    {
+      "userId": "U01",
+      "persona": "대학생",
+      "variant": "A",
+      "source": "automated-persona-browser-test",
+      "core": [
+        {
+          "scenario": "S01-add",
+          "success": true,
+          "durationMs": 130,
+          "error": null
+        },
+        {
+          "scenario": "S02-priority",
+          "success": true,
+          "durationMs": 12,
+          "error": null
+        },
+        {
+          "scenario": "S03-inspect",
+          "success": true,
+          "durationMs": 8,
+          "error": null
+        },
+        {
+          "scenario": "S04-complete",
+          "success": true,
+          "durationMs": 45,
+          "error": null
+        },
+        {
+          "scenario": "S05-remove",
+          "success": true,
+          "durationMs": 49,
+          "error": null
+        }
+      ],
+      "extras": [
+        {
+          "scenario": "extra-add-3",
+          "success": true,
+          "durationMs": 52,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-4",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-5",
+          "success": true,
+          "durationMs": 51,
+          "error": null
+        },
+        {
+          "scenario": "persona-specific-behavior",
+          "success": true,
+          "durationMs": 32,
+          "error": null
+        }
+      ],
+      "createdTasks": 5,
+      "completedTasks": 1,
+      "remainingTasks": 4,
+      "priorityPosition": 2,
+      "feedbackSubmitted": false
+    },
+    {
+      "userId": "U02",
+      "persona": "직장인",
+      "variant": "A",
+      "source": "automated-persona-browser-test",
+      "core": [
+        {
+          "scenario": "S01-add",
+          "success": true,
+          "durationMs": 101,
+          "error": null
+        },
+        {
+          "scenario": "S02-priority",
+          "success": true,
+          "durationMs": 9,
+          "error": null
+        },
+        {
+          "scenario": "S03-inspect",
+          "success": true,
+          "durationMs": 7,
+          "error": null
+        },
+        {
+          "scenario": "S04-complete",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "S05-remove",
+          "success": true,
+          "durationMs": 97,
+          "error": null
+        }
+      ],
+      "extras": [
+        {
+          "scenario": "extra-add-3",
+          "success": true,
+          "durationMs": 107,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-4",
+          "success": true,
+          "durationMs": 125,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-5",
+          "success": true,
+          "durationMs": 55,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-6",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-7",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "persona-specific-behavior",
+          "success": true,
+          "durationMs": 250,
+          "error": null
+        }
+      ],
+      "createdTasks": 7,
+      "completedTasks": 6,
+      "remainingTasks": 6,
+      "priorityPosition": 2,
+      "feedbackSubmitted": false
+    },
+    {
+      "userId": "U03",
+      "persona": "개발자",
+      "variant": "B",
+      "source": "automated-persona-browser-test",
+      "core": [
+        {
+          "scenario": "S01-add",
+          "success": true,
+          "durationMs": 101,
+          "error": null
+        },
+        {
+          "scenario": "S02-priority",
+          "success": true,
+          "durationMs": 9,
+          "error": null
+        },
+        {
+          "scenario": "S03-inspect",
+          "success": true,
+          "durationMs": 9,
+          "error": null
+        },
+        {
+          "scenario": "S04-complete",
+          "success": true,
+          "durationMs": 48,
+          "error": null
+        },
+        {
+          "scenario": "S05-remove",
+          "success": true,
+          "durationMs": 49,
+          "error": null
+        }
+      ],
+      "extras": [
+        {
+          "scenario": "extra-add-3",
+          "success": true,
+          "durationMs": 52,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-4",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-5",
+          "success": true,
+          "durationMs": 49,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-6",
+          "success": true,
+          "durationMs": 53,
+          "error": null
+        },
+        {
+          "scenario": "persona-specific-behavior",
+          "success": true,
+          "durationMs": 146,
+          "error": null
+        }
+      ],
+      "createdTasks": 6,
+      "completedTasks": 1,
+      "remainingTasks": 5,
+      "priorityPosition": 1,
+      "feedbackSubmitted": false
+    },
+    {
+      "userId": "U04",
+      "persona": "고령 사용자",
+      "variant": "A",
+      "source": "automated-persona-browser-test",
+      "core": [
+        {
+          "scenario": "S01-add",
+          "success": true,
+          "durationMs": 106,
+          "error": null
+        },
+        {
+          "scenario": "S02-priority",
+          "success": true,
+          "durationMs": 11,
+          "error": null
+        },
+        {
+          "scenario": "S03-inspect",
+          "success": true,
+          "durationMs": 6,
+          "error": null
+        },
+        {
+          "scenario": "S04-complete",
+          "success": true,
+          "durationMs": 44,
+          "error": null
+        },
+        {
+          "scenario": "S05-remove",
+          "success": true,
+          "durationMs": 49,
+          "error": null
+        }
+      ],
+      "extras": [
+        {
+          "scenario": "extra-add-3",
+          "success": true,
+          "durationMs": 52,
+          "error": null
+        },
+        {
+          "scenario": "persona-specific-behavior",
+          "success": true,
+          "durationMs": 2,
+          "error": null
+        }
+      ],
+      "createdTasks": 3,
+      "completedTasks": 1,
+      "remainingTasks": 2,
+      "priorityPosition": 2,
+      "feedbackSubmitted": false
+    },
+    {
+      "userId": "U05",
+      "persona": "디자이너",
+      "variant": "B",
+      "source": "automated-persona-browser-test",
+      "core": [
+        {
+          "scenario": "S01-add",
+          "success": true,
+          "durationMs": 99,
+          "error": null
+        },
+        {
+          "scenario": "S02-priority",
+          "success": true,
+          "durationMs": 9,
+          "error": null
+        },
+        {
+          "scenario": "S03-inspect",
+          "success": true,
+          "durationMs": 7,
+          "error": null
+        },
+        {
+          "scenario": "S04-complete",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "S05-remove",
+          "success": true,
+          "durationMs": 49,
+          "error": null
+        }
+      ],
+      "extras": [
+        {
+          "scenario": "extra-add-3",
+          "success": true,
+          "durationMs": 52,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-4",
+          "success": true,
+          "durationMs": 51,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-5",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "persona-specific-behavior",
+          "success": true,
+          "durationMs": 3,
+          "error": null
+        }
+      ],
+      "createdTasks": 5,
+      "completedTasks": 1,
+      "remainingTasks": 4,
+      "priorityPosition": 1,
+      "feedbackSubmitted": false
+    },
+    {
+      "userId": "U06",
+      "persona": "완벽주의자",
+      "variant": "B",
+      "source": "automated-persona-browser-test",
+      "core": [
+        {
+          "scenario": "S01-add",
+          "success": true,
+          "durationMs": 99,
+          "error": null
+        },
+        {
+          "scenario": "S02-priority",
+          "success": true,
+          "durationMs": 8,
+          "error": null
+        },
+        {
+          "scenario": "S03-inspect",
+          "success": true,
+          "durationMs": 6,
+          "error": null
+        },
+        {
+          "scenario": "S04-complete",
+          "success": true,
+          "durationMs": 51,
+          "error": null
+        },
+        {
+          "scenario": "S05-remove",
+          "success": true,
+          "durationMs": 49,
+          "error": null
+        }
+      ],
+      "extras": [
+        {
+          "scenario": "extra-add-3",
+          "success": true,
+          "durationMs": 51,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-4",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-5",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-6",
+          "success": true,
+          "durationMs": 52,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-7",
+          "success": true,
+          "durationMs": 48,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-8",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "persona-specific-behavior",
+          "success": true,
+          "durationMs": 116,
+          "error": null
+        }
+      ],
+      "createdTasks": 8,
+      "completedTasks": 1,
+      "remainingTasks": 7,
+      "priorityPosition": 1,
+      "feedbackSubmitted": false
+    },
+    {
+      "userId": "U07",
+      "persona": "미니멀리스트",
+      "variant": "A",
+      "source": "automated-persona-browser-test",
+      "core": [
+        {
+          "scenario": "S01-add",
+          "success": true,
+          "durationMs": 101,
+          "error": null
+        },
+        {
+          "scenario": "S02-priority",
+          "success": true,
+          "durationMs": 9,
+          "error": null
+        },
+        {
+          "scenario": "S03-inspect",
+          "success": true,
+          "durationMs": 9,
+          "error": null
+        },
+        {
+          "scenario": "S04-complete",
+          "success": true,
+          "durationMs": 47,
+          "error": null
+        },
+        {
+          "scenario": "S05-remove",
+          "success": true,
+          "durationMs": 49,
+          "error": null
+        }
+      ],
+      "extras": [
+        {
+          "scenario": "persona-specific-behavior",
+          "success": true,
+          "durationMs": 1,
+          "error": null
+        }
+      ],
+      "createdTasks": 2,
+      "completedTasks": 1,
+      "remainingTasks": 1,
+      "priorityPosition": 2,
+      "feedbackSubmitted": false
+    },
+    {
+      "userId": "U08",
+      "persona": "디지털 초보자",
+      "variant": "B",
+      "source": "automated-persona-browser-test",
+      "core": [
+        {
+          "scenario": "S01-add",
+          "success": true,
+          "durationMs": 99,
+          "error": null
+        },
+        {
+          "scenario": "S02-priority",
+          "success": true,
+          "durationMs": 9,
+          "error": null
+        },
+        {
+          "scenario": "S03-inspect",
+          "success": true,
+          "durationMs": 7,
+          "error": null
+        },
+        {
+          "scenario": "S04-complete",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "S05-remove",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        }
+      ],
+      "extras": [
+        {
+          "scenario": "extra-add-3",
+          "success": true,
+          "durationMs": 51,
+          "error": null
+        },
+        {
+          "scenario": "persona-specific-behavior",
+          "success": true,
+          "durationMs": 150,
+          "error": null
+        }
+      ],
+      "createdTasks": 3,
+      "completedTasks": 1,
+      "remainingTasks": 2,
+      "priorityPosition": 1,
+      "feedbackSubmitted": false
+    },
+    {
+      "userId": "U09",
+      "persona": "바쁜 관리자",
+      "variant": "B",
+      "source": "automated-persona-browser-test",
+      "core": [
+        {
+          "scenario": "S01-add",
+          "success": true,
+          "durationMs": 99,
+          "error": null
+        },
+        {
+          "scenario": "S02-priority",
+          "success": true,
+          "durationMs": 9,
+          "error": null
+        },
+        {
+          "scenario": "S03-inspect",
+          "success": true,
+          "durationMs": 7,
+          "error": null
+        },
+        {
+          "scenario": "S04-complete",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "S05-remove",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        }
+      ],
+      "extras": [
+        {
+          "scenario": "extra-add-3",
+          "success": true,
+          "durationMs": 51,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-4",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-5",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-6",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-7",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-8",
+          "success": true,
+          "durationMs": 51,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-9",
+          "success": true,
+          "durationMs": 49,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-10",
+          "success": true,
+          "durationMs": 67,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-11",
+          "success": true,
+          "durationMs": 49,
+          "error": null
+        },
+        {
+          "scenario": "extra-add-12",
+          "success": true,
+          "durationMs": 50,
+          "error": null
+        },
+        {
+          "scenario": "persona-specific-behavior",
+          "success": true,
+          "durationMs": 634,
+          "error": null
+        }
+      ],
+      "createdTasks": 12,
+      "completedTasks": 11,
+      "remainingTasks": 11,
+      "priorityPosition": 1,
+      "feedbackSubmitted": false
+    }
+  ]
+}
